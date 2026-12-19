@@ -14,15 +14,30 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install Flet
-        run: pip install "flet[all]"
-      - name: Build APK
+        run: pip install -U "flet[all]" flet-android-notifications
+
+      - name: Build initial APK
         env:
           PYTHONUTF8: "1"
         run: |
-          echo flet > requirements.txt
-          flet build apk --yes -v
+          printf "flet\nflet-android-notifications\n" > requirements.txt
+          flet build apk --yes -v || true
+
+      - name: Patch notifications
+        run: flet-android-notifications-patch --project-root build/flutter
+
+      - name: Rebuild APK
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          export SERIOUS_PYTHON_SITE_PACKAGES="$PWD/build/site-packages"
+          FLUTTER_BIN=$(find "$HOME/flutter" -name flutter -type f 2>/dev/null | head -n 1)
+          [ -z "$FLUTTER_BIN" ] && FLUTTER_BIN="flutter"
+          cd build/flutter
+          "$FLUTTER_BIN" build apk --release
+
       - uses: actions/upload-artifact@v6
         with:
           name: calendar-apk
-          path: build/apk/*.apk
+          path: build/flutter/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
