@@ -278,7 +278,14 @@ def main(page: ft.Page):
     bg = ft.Container(animate=anim(500), **FILL)
     photo = ft.Container(visible=False, **FILL)
     android = page.platform == ft.PagePlatform.ANDROID
-    notif = FletAndroidNotifications() if FletAndroidNotifications and android else None
+    notif = None
+    if FletAndroidNotifications and android:
+        notif = FletAndroidNotifications()
+        if hasattr(page, "services"):
+            page.services.append(notif)
+        else:
+            page.overlay.append(notif)
+
 
     async def sync():  # перепланировать все напоминания
         if not notif:
