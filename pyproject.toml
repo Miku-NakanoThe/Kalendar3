@@ -1,0 +1,14 @@
+[project]
+name = "kalendar3"
+version = "1.1.0"
+dependencies = [
+    "flet",
+    "flet-android-notifications"
+]
+
+[tool.flet.android.permission]
+"android.permission.POST_NOTIFICATIONS" = true
+"android.permission.RECEIVE_BOOT_COMPLETED" = true
+"android.permission.SCHEDULE_EXACT_ALARM" = true
+"android.permission.USE_EXACT_ALARM" = true
+"android.permission.WAKE_LOCK" = true
